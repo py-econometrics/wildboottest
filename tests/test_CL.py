@@ -11,7 +11,7 @@ import pandas as pd
 from rpy2.robjects.packages import importr
 import rpy2.robjects as ro
 from rpy2.robjects import pandas2ri
-pandas2ri.activate()
+from rpy2.robjects.conversion import localconverter
 
 fwildclusterboot = importr("fwildclusterboot")
 stats = importr('stats')
@@ -41,6 +41,12 @@ def data(G):
   return df, B
 
 
+def to_r(df):
+  # convert the pandas dataframe to an R dataframe
+  with localconverter(ro.default_converter + pandas2ri.converter) as converter:
+    return converter.py2rpy(df)
+
+
 def test_r_vs_py_deterministic():
   
   '''
@@ -64,7 +70,7 @@ def test_r_vs_py_deterministic():
   Y = df['Y']
   R = np.array([0,1,0])
 
-  r_model = stats.lm("Y ~ X1 + X2", data=df)
+  r_model = stats.lm("Y ~ X1 + X2", data=to_r(df))
   
   
   boot_tstats = []
@@ -140,7 +146,7 @@ def test_r_vs_py_stochastic():
   R = np.array([0,1,0])
    
   # convert df to an R dataframe
-  r_model = stats.lm("Y ~ X1 + X2", data=df) 
+  r_model = stats.lm("Y ~ X1 + X2", data=to_r(df))
 
   boot_pvals = []
   fwildclusterboot_boot_pvals = []
