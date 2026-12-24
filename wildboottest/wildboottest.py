@@ -581,7 +581,7 @@ class WildboottestCL:
 
               )
           # se's
-          self.denom[b] = self.ssc * np.sum(delta_diff, axis = 0)[np.where(self.R == 1)]
+          self.denom[b] = self.ssc * np.sum(delta_diff, axis = 0)[np.where(self.R == 1)].item()
 
 
   def get_tboot(self):

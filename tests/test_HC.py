@@ -11,8 +11,8 @@ import pandas as pd
 from rpy2.robjects.packages import importr
 import rpy2.robjects as ro
 from rpy2.robjects import pandas2ri
+from rpy2.robjects.conversion import localconverter
 from rpy2.robjects.vectors import StrVector, FloatVector
-pandas2ri.activate()
 
 
 fwildclusterboot = importr("fwildclusterboot")
@@ -54,7 +54,11 @@ def test_r_vs_py_heteroskedastic_stochastic():
     X = df[['intercept', 'X1', 'X2']]
     Y = df['Y']
       
-    r_model = stats.lm("Y ~ X1 + X2", data=df)
+    # convert the pandas dataframe to an R dataframe
+    with localconverter(ro.default_converter + pandas2ri.converter) as converter:
+      r_df = converter.py2rpy(df)
+
+    r_model = stats.lm("Y ~ X1 + X2", data=r_df)
 
     boot_pvals = []
     #boot_tstats = []
